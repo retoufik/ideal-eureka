@@ -62,6 +62,7 @@ export default function Watch() {
 
     // Generate iframe URL
     const getIframeUrl = () => {
+        if (!animeTitle) return '';
         const normalizedTitle = normalizeTitle(animeTitle);
         return `https://2anime.xyz/embed/${normalizedTitle}-episode-${currentEpisode}`;
     };
@@ -85,7 +86,7 @@ export default function Watch() {
                 setLoading(true);
 
                 // Search for anime by title
-                const searchResponse = await axios.get(`${process.env.NEXT_PUBLIC_ANIME_SEARCH_API_URL}?q=${encodeURIComponent(animeTitle.replace(/-/g, ' '))}&limit=1`);
+                const searchResponse = await axios.get(`${process.env.NEXT_PUBLIC_ANIME_SEARCH_API_URL || 'https://api.jikan.moe/v4/anime'}?q=${encodeURIComponent(animeTitle.replace(/-/g, ' '))}&limit=1`);
 
                 if (searchResponse.data.data && searchResponse.data.data.length > 0) {
                     const anime = searchResponse.data.data[0];
