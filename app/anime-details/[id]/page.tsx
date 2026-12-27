@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
-import Image from 'next/image';
+import { PlayIcon, StarIcon } from "@/components/icons";
+import { SubHeader } from "@/components/sub-header";
 
 export default function AnimeDetails() {
     const params = useParams();
@@ -53,150 +54,181 @@ export default function AnimeDetails() {
     }, [params.id]);
 
     if (loading) {
-        return <div>Loading...</div>;
+        return (
+            <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
+                <span
+                    aria-hidden="true"
+                    className="h-10 w-10 animate-spin rounded-full border-2 border-border border-t-foreground"
+                />
+                <p className="text-sm text-muted-foreground">Loading...</p>
+            </div>
+        );
     }
 
+    const isAiring =
+        data?.status === "Finished Airing" || data?.status === "Currently Airing";
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
-            {/* Header */}
-            <header className="bg-black/80 backdrop-blur-sm border-b border-red-900/30 sticky top-0 z-50">
-                <div className="container mx-auto px-4 py-4">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4">
-                            <button
-                                onClick={() => router.back()}
-                                className="text-red-500 hover:text-red-400 transition-colors flex items-center space-x-2"
-                            >
-                                <span>←</span>
-                                <span>Back</span>
-                            </button>
-                            <h1 className="text-xl font-bold text-red-500">🏴‍☠️ AnimeVault</h1>
-                        </div>
-                        <div className="flex items-center space-x-4">
-                            <span className="text-gray-400 text-sm">🔥 Free Streaming</span>
-                            <button className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors text-sm">
-                                ⚡ Premium
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </header>
+        <div className="min-h-screen">
+            <SubHeader />
 
-            <div className="container mx-auto px-4 py-8">
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-8">
                     {/* Left Column - Image and Basic Info */}
-                    <div className="lg:col-span-1">
-                        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl shadow-xl p-6 hover:shadow-2xl transition-shadow duration-300 border border-gray-700/50">
-                            <div className="relative">
+                    <div className="order-2 flex flex-col gap-6 lg:order-1">
+                        <section
+                            aria-label="Anime overview"
+                            className="rounded-2xl border border-border bg-card p-5"
+                        >
+                            <div className="relative overflow-hidden rounded-xl border border-border bg-muted">
                                 <img
                                     src={data?.images?.jpg?.large_image_url || data?.images?.jpg?.image_url}
-                                    alt={data?.title}
-                                    className="w-full rounded-lg mb-6 shadow-md"
+                                    alt={data?.title || "Anime poster"}
+                                    className="aspect-[3/4] w-full object-cover"
                                 />
-                                <div className="absolute top-2 right-2 bg-red-600 text-white px-3 py-1 rounded-full font-bold text-sm">
-                                    {data?.score || 'N/A'} ⭐
-                                </div>
-                                <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
-                                    🔥 FREE
-                                </div>
+                                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 font-mono text-xs font-medium text-foreground backdrop-blur-sm">
+                                    <StarIcon className="h-3 w-3 text-accent" />
+                                    {data?.score || "N/A"}
+                                </span>
+                                <span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground backdrop-blur-sm">
+                                    Free
+                                </span>
                             </div>
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg border border-gray-600/30">
-                                    <span className="font-semibold text-gray-300">Score:</span>
-                                    <span className="text-yellow-400 font-bold">⭐ {data?.score || 'N/A'}</span>
+
+                            <dl className="mt-4 divide-y divide-border">
+                                <div className="flex items-center justify-between gap-4 py-3">
+                                    <dt className="text-sm text-muted-foreground">Score</dt>
+                                    <dd className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                                        <StarIcon className="h-3.5 w-3.5 text-accent" />
+                                        {data?.score || "N/A"}
+                                    </dd>
                                 </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg border border-gray-600/30">
-                                    <span className="font-semibold text-gray-300">Episodes:</span>
-                                    <span className="text-blue-400 font-bold">{data?.episodes || 'N/A'}</span>
+                                <div className="flex items-center justify-between gap-4 py-3">
+                                    <dt className="text-sm text-muted-foreground">Episodes</dt>
+                                    <dd className="text-sm font-semibold">{data?.episodes || "N/A"}</dd>
                                 </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg border border-gray-600/30">
-                                    <span className="font-semibold text-gray-300">Status:</span>
-                                    <span className={`font-bold px-2 py-1 rounded text-sm ${
-                                        data?.status === 'Finished Airing' ? 'bg-green-600/20 text-green-400 border border-green-500/30' :
-                                        data?.status === 'Currently Airing' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' :
-                                        'bg-gray-600/20 text-gray-400 border border-gray-500/30'
-                                    }`}>
-                                        {data?.status || 'N/A'}
-                                    </span>
+                                <div className="flex items-center justify-between gap-4 py-3">
+                                    <dt className="text-sm text-muted-foreground">Status</dt>
+                                    <dd>
+                                        <span
+                                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                                                isAiring
+                                                    ? "border-accent/25 bg-accent/10 text-accent"
+                                                    : "border-border bg-muted text-muted-foreground"
+                                            }`}
+                                        >
+                                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+                                            {data?.status || "N/A"}
+                                        </span>
+                                    </dd>
                                 </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg border border-gray-600/30">
-                                    <span className="font-semibold text-gray-300">Year:</span>
-                                    <span className="text-purple-400 font-bold">{data?.year || 'N/A'}</span>
+                                <div className="flex items-center justify-between gap-4 py-3">
+                                    <dt className="text-sm text-muted-foreground">Year</dt>
+                                    <dd className="text-sm font-semibold">{data?.year || "N/A"}</dd>
                                 </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg border border-gray-600/30">
-                                    <span className="font-semibold text-gray-300">Duration:</span>
-                                    <span className="text-indigo-400 font-bold">{data?.duration || 'N/A'}</span>
+                                <div className="flex items-center justify-between gap-4 py-3">
+                                    <dt className="text-sm text-muted-foreground">Duration</dt>
+                                    <dd className="text-sm font-semibold">{data?.duration || "N/A"}</dd>
                                 </div>
-                            </div>
-                        </div>
+                            </dl>
+                        </section>
 
                         {/* Main Characters */}
                         {cast && cast.length > 0 && (
-                            <div className="bg-white rounded-xl shadow-xl p-6 mt-6 hover:shadow-2xl transition-shadow duration-300">
-                                <h2 className="text-xl font-bold mb-4 text-gray-800">Main Characters</h2>
-                                <div className="space-y-4">
-                                    {cast?.filter((character: any) => character.role === "Main").slice(0, 4).map((character: any, index: any) => (
-                                        <div key={index} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <section
+                                aria-labelledby="characters-heading"
+                                className="rounded-2xl border border-border bg-card p-5"
+                            >
+                                <h2 id="characters-heading" className="text-base font-bold tracking-tight">
+                                    Main Characters
+                                </h2>
+                                <ul className="mt-4 flex flex-col gap-3">
+                                    {cast?.filter((character: any) => character.role === "Main").slice(0, 4).map((character: any, index: number) => (
+                                        <li key={index} className="flex items-center gap-3">
                                             <img
                                                 src={character.character.images.jpg.image_url}
                                                 alt={character.character.name}
-                                                className="w-12 h-12 rounded-full object-cover shadow-md"
+                                                className="h-11 w-11 shrink-0 rounded-full border border-border object-cover"
                                             />
-                                            <div>
-                                                <p className="font-semibold text-gray-800">{character.character.name}</p>
-                                                <p className="text-sm text-blue-600 capitalize">{character.role}</p>
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-semibold text-foreground">
+                                                    {character.character.name}
+                                                </p>
+                                                <p className="text-xs capitalize text-muted-foreground">
+                                                    {character.role}
+                                                </p>
                                             </div>
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
-                            </div>
+                                </ul>
+                            </section>
                         )}
                     </div>
 
                     {/* Right Column - Details and Episodes */}
-                    <div className="lg:col-span-2">
-                        <div className="bg-white rounded-xl shadow-xl p-6 hover:shadow-2xl transition-shadow duration-300">
-                            <h1 className="text-3xl font-bold mb-4 text-gray-800">{data?.title}</h1>
-                            <p className="text-gray-600 leading-relaxed mb-6">{data?.synopsis}</p>
+                    <div className="order-1 lg:order-2">
+                        <article className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+                            <h1 className="text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+                                {data?.title}
+                            </h1>
+                            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground text-pretty">
+                                {data?.synopsis}
+                            </p>
 
-                            <div className="mb-6">
+                            <div className="mt-7">
                                 <button
+                                    type="button"
                                     onClick={() => router.push(`/watch/${data?.title}?episode=1`)}
-                                    className="px-8 py-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-md hover:shadow-lg font-semibold text-lg"
+                                    className="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-sm font-semibold text-background transition-colors hover:bg-foreground/85"
                                 >
-                                    🎬 Watch Now
+                                    <PlayIcon className="h-3 w-3" />
+                                    Watch Now
                                 </button>
                             </div>
 
                             {/* Episodes Grid */}
                             {episodes && episodes.length > 0 && (
-                                <div>
-                                    <h2 className="text-2xl font-bold mb-6 text-gray-800">Episodes</h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
-                                        {episodes?.map((episode: any, index: any) => (
-                                            <div
+                                <section
+                                    aria-labelledby="episodes-heading"
+                                    className="mt-10 border-t border-border pt-8"
+                                >
+                                    <h2 id="episodes-heading" className="text-lg font-bold tracking-tight sm:text-xl">
+                                        Episodes
+                                    </h2>
+                                    <div className="mt-5 grid max-h-96 grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2 md:grid-cols-3">
+                                        {episodes?.map((episode: any, index: number) => (
+                                            <button
                                                 key={index}
+                                                type="button"
                                                 onClick={() => router.push(`/watch/${data?.title}?episode=${episode.mal_id}`)}
-                                                className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg cursor-pointer hover:from-blue-50 hover:to-blue-100 transition-all duration-200 shadow-sm hover:shadow-md border border-gray-200"
+                                                className="rounded-xl border border-border bg-background/60 p-4 text-left transition-colors hover:border-foreground/30 hover:bg-muted"
                                             >
-                                                <p className="font-bold text-blue-600 mb-2">Episode {episode.mal_id}</p>
-                                                <p className="text-sm text-gray-700 mb-2 line-clamp-2">{episode.title}</p>
+                                                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                                                    Episode {episode.mal_id}
+                                                </p>
+                                                <p className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                                                    {episode.title}
+                                                </p>
                                                 {episode.aired && (
-                                                    <p className="text-xs text-gray-500 mb-1">📅 {new Date(episode.aired).toLocaleDateString()}</p>
+                                                    <p className="mt-2 text-xs text-muted-foreground">
+                                                        {new Date(episode.aired).toLocaleDateString()}
+                                                    </p>
                                                 )}
                                                 {episode.score && (
-                                                    <p className="text-xs text-yellow-600 font-semibold">⭐ {episode.score}</p>
+                                                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
+                                                        <StarIcon className="h-3 w-3 text-accent" />
+                                                        {episode.score}
+                                                    </p>
                                                 )}
-                                            </div>
+                                            </button>
                                         ))}
                                     </div>
-                                </div>
+                                </section>
                             )}
-                        </div>
+                        </article>
                     </div>
                 </div>
-            </div>
+            </main>
         </div>
     );
 }
